@@ -5,6 +5,13 @@ All activity is on Celo mainnet (chain 42220), from the agent wallet
 faucet funds. This file is filled in as each step completes; nothing here is
 claimed before it is verifiable on a block explorer.
 
+## Loops enrollment
+
+- [x] Enrolled in "Agents Open for Business" (2026-12-01). Attribution code
+  issued by Loops: `celo_f9bdfda423fc` (now set in `src/config.ts`; the
+  repo-derived prediction `celo_dc48b6a66ad7` differed, so the issued code was
+  adopted before any mainnet transaction).
+
 ## Funding
 
 - [x] CELO faucet claim (FaucetDrops, code PM2M4C): 0.25 CELO —
