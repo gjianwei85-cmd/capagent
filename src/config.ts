@@ -10,14 +10,14 @@ export const NETWORK_V2 = "eip155:42220" as const; // CAIP-2 id used by x402 v2
 export const NETWORK_V1 = "celo" as const; // legacy network name used by x402 v1
 
 // ERC-8021 attribution code for this entry. The code is assigned by Loops at
-// enrollment (normally derived from the GitHub repo slug). codeFromRepo(
-// 'gjianwei85-cmd/capagent') = 'celo_dc48b6a66ad7' — ASSERT at enrollment that
-// the assigned code equals this value; if Loops assigned a different code,
-// replace it here BEFORE the first mainnet transaction. Applied to direct
+// enrollment. codeFromRepo('gjianwei85-cmd/capagent') predicted
+// 'celo_dc48b6a66ad7', but Loops actually issued 'celo_f9bdfda423fc' at
+// enrollment on 2026-12-01 — the issued value below is the one to use.
+// Applied to direct
 // viem transactions via @celo/attribution-tags withAttribution (see
 // src/register8004.ts). x402 settlements cannot carry the tag; for those, the
 // payout/PayTo wallet is registered at Loops sign-up instead.
-export const ATTRIBUTION_CODE = "celo_dc48b6a66ad7";
+export const ATTRIBUTION_CODE = "celo_f9bdfda423fc";
 
 // The two dollar stablecoins the buy gateway accepts on Celo (both 6 dp).
 // Verified live on 2026-12-01: an unpaid request to the gateway returns 402
