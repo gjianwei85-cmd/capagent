@@ -64,7 +64,30 @@ claimed before it is verifiable on a block explorer.
   completed at _(pending)_ — the agent handled mock tokens only.
 - [ ] x402 purchases via the buy gateway (`npm run job`), each $0.005,
   settled through Celo's x402 facilitator:
-  - _(pending — one line per settled call, with settlement tx)_
+  - **Settled call 2026-12-01 (Option A evidence run): X post search
+    "agent bounty hackathon no KYC developer" — $0.005 USD₮, settlement tx
+    `0x5f2256eaa986dbd48aeb2bf019919d7303f88b03d0d320a0631dc3ed08f48aa2`**
+    (Celo mainnet, block 84212922; receipt status success — Transfer of
+    5000 atomic USD₮ from the agent wallet to the gateway payTo
+    `0x20faAca5F980E29639A0FCC6dcA6988E18ed333B` via EIP-3009
+    `transferWithAuthorization`, submitted by the facilitator, so the wallet
+    paid no gas and its nonce stayed 4). HTTP 200; the gateway returned a
+    real X timeline (provider tikhub) of hackathon/bounty posts. Balances
+    after: **0.02282868609103315 CELO / 0.001968 USD₮ / 0 USDC**. Full
+    record: `output/x402-evidence-1.json`; the spend was written to the
+    budget ledger at settlement. The remaining three planned searches and
+    the full `npm run job` run once the Agent Vault key is provided /
+    funding allows — the wallet's remaining USD₮ (0.001968) cannot fund
+    another $0.005 call.
+  - Intermediate attempt 2026-12-01 (same session, minutes before the
+    settled call): the egress window had opened (probes via BOTH node
+    fetch and curl drew the gateway's 402 in ~1.2–1.5 s), payment creation
+    began, but the gateway answered **HTTP 503
+    `{"error":"provider_error","providerStatus":502,"paymentSettled":false,"retryable":true}`**
+    — its upstream data provider failed and the gateway itself confirmed
+    nothing settled. Balances were re-verified unchanged, and the retry
+    waited out the signed authorization's 300 s validity window before
+    running again, so no double payment was possible.
   - Attempt 2026-12-01 (Option A evidence run, standalone X-search call,
     USD₮): **failed at the network layer before any payment** — the initial
     (unpaid) request to gateway.usebuy.ai timed out waiting for response
@@ -79,16 +102,22 @@ claimed before it is verifiable on a block explorer.
     on the initial (unpaid) POST to gateway.usebuy.ai; no 402 was ever
     received, payment creation never began, nothing was signed or settled.
     Balances re-verified byte-identical afterwards (0.02282868609103315
-    CELO / 0.006968 USD₮ / 0 USDC, nonce 4); no spend-ledger entry. Full
-    failure record: `output/x402-evidence-1.json`. The gateway's unpaid
-    endpoint is currently unreachable within 75 s from this VM's egress on
-    every attempt (the earlier free probe in the build session did get a
-    402, so the route itself is proven); the blocker remains the network
+    CELO / 0.006968 USD₮ / 0 USDC, nonce 4); no spend-ledger entry. (The
+    failure record written to `output/x402-evidence-1.json` by this run
+    was later superseded by the settled call's record in the same file —
+    see the settled-call line above.) The gateway's unpaid
+    endpoint was unreachable within 75 s from this VM's egress on
+    every attempt in that window (the earlier free probe in the build session did get a
+    402, so the route itself is proven); the blocker was the network
     path, not funds, budget, or the Agent Vault key.
-- [ ] Deliverable: `output/brief.md` produced at _(pending)_.
+- [x] Deliverable: `output/brief.md` produced 2026-12-01 from the settled
+  evidence-run call's returned X-search data (evidence-run scope: one of
+  the job's four planned searches; the brief states this scope itself).
 
 ## Budget audit
 
 - Per-call cap $0.01 / daily cap $0.10 (see `src/budget.ts`).
-- Total spent in the run: _(pending)_ — every settled payment is recorded in
-  the local spend ledger at settlement time.
+- Total spent in the run: **$0.005** (5000 atomic USD₮, one settled call —
+  tx `0x5f2256eaa986dbd48aeb2bf019919d7303f88b03d0d320a0631dc3ed08f48aa2`,
+  recorded in the spend ledger at settlement time). Wallet after:
+  0.02282868609103315 CELO / 0.001968 USD₮ / 0 USDC, nonce 4.
