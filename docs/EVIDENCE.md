@@ -17,7 +17,7 @@ claimed before it is verifiable on a block explorer.
 - [x] CELO faucet claim (FaucetDrops, code PM2M4C): 0.25 CELO —
   tx `0xdc58c7b2dfae50b862f174cad7b63376e9b7adc80032983554be44dbd1e80627`
 - [ ] USD₮ faucet: **drained** at claim time (faucet held 0.0052 USD₮ against
-  a 0.10 claim). Substituted by a small Mento swap (below).
+  a 0.10 claim). Substituted by a small Uniswap v3 swap (below).
 - [ ] Mento swap CELO → USD₮ (funds the x402 purchases): **blocked —
   verified 2026-12-01 that Mento has no CELO route at all**: every quote
   (CELO → USD₮ and CELO → USDC, tranches 0.05–0.125 CELO) failed with
@@ -25,22 +25,31 @@ claimed before it is verifiable on a block explorer.
   (10 exchanges) contain no pool/exchange involving CELO, so no Mento
   CELO → stablecoin path exists. No swap was sent; balances unchanged.
   Uniswap v3 was tried next (below).
-- [ ] Uniswap v3 swap CELO → USD₮/USDC: **also impossible under the
-  funding caps — verified 2026-12-01**: the contracts were cross-checked
-  against two official Uniswap sources (developers.uniswap.org CELO
-  deployments + the governance deployments list) and confirmed onchain
-  (Factory `0xAfE208a311B21f13EF87E33A90049fC17A7acDEc`, QuoterV2
-  `0x82825d0554fA07f7FC52Ab63c961F330fdEFa8E8`, SwapRouter02
-  `0x5615CDAb10dc425a742d643d949a7F474C01abc4`). Five liquid
-  CELO/stablecoin pools exist, but every QuoterV2 quote prices CELO at
-  ≈ $0.059 (e.g. 0.125 CELO → 0.0073 USD₮, best pool CELO/USD₮ fee 3000,
-  `0x1219b06380157f0eA0468F4f714D66e7F89D6956`) — roughly 10× below the
-  $0.55–0.65 planning assumption. Reaching even $0.03 out would need
-  ≈ 0.51 CELO, more than the wallet holds (0.209207185 CELO) and far
-  beyond the ≤ 0.15 CELO-in / ≥ 0.08 CELO-reserve caps, so no swap was
-  sent; balances unchanged (0.209207185 CELO / 0 USD₮ / 0 USDC, nonce 1).
-  The x402 leg still needs a stablecoin source: more CELO faucet claims
-  to swap, or a direct stablecoin transfer to the agent wallet.
+- [x] Uniswap v3 swap CELO → USD₮ — **executed 2026-12-01 under the owner's
+  "Option A" approval** (swap nearly all CELO; the earlier ≤0.15-in /
+  ≥0.08-reserve caps were superseded). An earlier session had verified the
+  route and contracts (Factory `0xAfE208a311B21f13EF87E33A90049fC17A7acDEc`,
+  QuoterV2 `0x82825d0554fA07f7FC52Ab63c961F330fdEFa8E8`, SwapRouter02
+  `0x5615CDAb10dc425a742d643d949a7F474C01abc4`) and found CELO priced at
+  ≈ $0.059, which is why the out is small. Asset: USD₮ (the job accepts
+  USD₮/USDC; USD₮ preferred). Pool: CELO/USD₮ fee 3000
+  (`0x1219b06380157f0eA0468F4f714D66e7F89D6956`).
+  - Approve (CELO → SwapRouter02): tx
+    `0x382a2e641f20b2e67c886ad1e0a097f26d2dc09cfa01c9e90f69c59bc84db8fb`
+  - First swap attempt: tx
+    `0x65e55138ae9573d7b06175cd3122f0038fc07af155156751f41abb55e7c703e8` —
+    **reverted (STF)**: the filled gas limit × fee cap reserved 0.0370 CELO
+    upfront, more than the balance headroom above the swap amount, so the
+    router's transferFrom saw a reduced CELO balance (on Celo the native
+    balance is the ERC20 balance). No stablecoin moved; 0.0252 CELO of gas
+    was burned.
+  - Retry with pinned gas (230,000) and fee cap (230 gwei) and the amount
+    sized as balance − reserve − margin: **0.119052839049 CELO →
+    0.006968 USD₮**, tx
+    `0x03bb8608226de5bfb660b4a6d425af5b62baa4a8a902bcdc8e1c01427ff45c06`
+    (block 84197994; received exactly the quoted amount).
+  - Balances after: **0.02282868609103315 CELO / 0.006968 USD₮ / 0 USDC**,
+    nonce 4. The USD₮ funds exactly one $0.005 x402 call plus margin.
 
 ## Identity
 
@@ -56,6 +65,13 @@ claimed before it is verifiable on a block explorer.
 - [ ] x402 purchases via the buy gateway (`npm run job`), each $0.005,
   settled through Celo's x402 facilitator:
   - _(pending — one line per settled call, with settlement tx)_
+  - Attempt 2026-12-01 (Option A evidence run, standalone X-search call,
+    USD₮): **failed at the network layer before any payment** — the initial
+    (unpaid) request to gateway.usebuy.ai timed out waiting for response
+    headers (`UND_ERR_HEADERS_TIMEOUT`, this VM's flaky egress). No 402 was
+    received, no payment payload was created, nothing settled; balances
+    re-verified unchanged (0.006968 USD₮ / nonce 4) and no spend-ledger
+    entry exists. Retry pending.
 - [ ] Deliverable: `output/brief.md` produced at _(pending)_.
 
 ## Budget audit
