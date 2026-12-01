@@ -18,7 +18,13 @@ claimed before it is verifiable on a block explorer.
   tx `0xdc58c7b2dfae50b862f174cad7b63376e9b7adc80032983554be44dbd1e80627`
 - [ ] USD₮ faucet: **drained** at claim time (faucet held 0.0052 USD₮ against
   a 0.10 claim). Substituted by a small Mento swap (below).
-- [ ] Mento swap CELO → USD₮ (funds the x402 purchases): tx _(pending)_
+- [ ] Mento swap CELO → USD₮ (funds the x402 purchases): **blocked —
+  verified 2026-12-01 that Mento has no CELO route at all**: every quote
+  (CELO → USD₮ and CELO → USDC, tranches 0.05–0.125 CELO) failed with
+  "No route found"; the FPMM factory (8 pools) and the BiPoolManager
+  (10 exchanges) contain no pool/exchange involving CELO, so no Mento
+  CELO → stablecoin path exists. No swap was sent; balances unchanged.
+  A non-Mento route (e.g. Uniswap v3 on Celo) is the remaining option.
 
 ## Identity
 
