@@ -22,8 +22,10 @@ claimed before it is verifiable on a block explorer.
 
 ## Identity
 
-- [ ] ERC-8004 registration (`register(agentURI)`, attribution-tagged):
-  tx _(pending)_ — agentId _(pending)_ — 8004scan _(pending)_
+- [x] ERC-8004 registration (`register(agentURI)`, attribution-tagged):
+  tx `0x994c17ddd3d44e9051f0aa065b59168335410b55a3f43188934916ac5c267eb8` —
+  agentId **10194** — 8004scan https://8004scan.io/agents/celo/10194 —
+  registration cost 0.0408 CELO (gas).
 
 ## The job run
 
