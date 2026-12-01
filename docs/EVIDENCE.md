@@ -60,8 +60,19 @@ claimed before it is verifiable on a block explorer.
 
 ## The job run
 
-- [ ] Agent Vault sign-in leg (`npm run vault`): target site _(pending)_,
-  completed at _(pending)_ — the agent handled mock tokens only.
+- [x] Agent Vault sign-in leg (`npm run vault`): target site **Figma**
+  (https://www.figma.com/login), completed **2026-12-01 17:21 CST**
+  (2026-12-01T09:21:56Z) — the agent handled mock tokens only; the vault
+  proxy substituted the real credentials. Signed-in state verified with
+  the Agent Vault recipe registry's Figma marker (a "See what…" button on
+  figma.com/files). Full record: `output/vault-evidence.json`. Setup: the
+  owner created the Agent Vault account, saved ONE Figma login (a
+  throwaway demo account), and scoped the API key to that login only
+  ("No cards · 1 login"). Quora was the original demo target; its signup
+  is gated by a human-verification check, so the demo login moved to
+  Figma. (One false start along the way: the vault entry's first stored
+  password did not match the account's, so early sign-in attempts failed
+  until the entry was corrected in the dashboard.)
 - [ ] x402 purchases via the buy gateway (`npm run job`), each $0.005,
   settled through Celo's x402 facilitator:
   - **Settled call 2026-12-01 (Option A evidence run): X post search
@@ -76,9 +87,9 @@ claimed before it is verifiable on a block explorer.
     after: **0.02282868609103315 CELO / 0.001968 USD₮ / 0 USDC**. Full
     record: `output/x402-evidence-1.json`; the spend was written to the
     budget ledger at settlement. The remaining three planned searches and
-    the full `npm run job` run once the Agent Vault key is provided /
-    funding allows — the wallet's remaining USD₮ (0.001968) cannot fund
-    another $0.005 call.
+    the full `npm run job` run once funding allows — the wallet's
+    remaining USD₮ (0.001968) cannot fund another $0.005 call, and the
+    USD₮ faucet was empty at last check (a daily watch re-checks it).
   - Intermediate attempt 2026-12-01 (same session, minutes before the
     settled call): the egress window had opened (probes via BOTH node
     fetch and curl drew the gateway's 402 in ~1.2–1.5 s), payment creation

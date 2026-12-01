@@ -1,0 +1,21 @@
+{
+  "leg": "agent-vault-signin",
+  "target": "https://www.figma.com/",
+  "loginUrl": "https://www.figma.com/login",
+  "result": "signed-in",
+  "signedInMarker": "button:has-text(\"See what\")",
+  "observation": {
+    "passwordField": false,
+    "identifierField": false,
+    "contactField": false,
+    "codeSent": false,
+    "error": false,
+    "rateLimited": false,
+    "signInPrompt": false,
+    "accountControl": false,
+    "errorText": [],
+    "reason": "nothing recognized on the page"
+  },
+  "credentialsHandledByAgent": "mock tokens only (av_login_*); real credentials substituted by the Agent Vault proxy",
+  "at": "2026-12-01T09:21:56.438Z"
+}
