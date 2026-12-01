@@ -72,6 +72,19 @@ claimed before it is verifiable on a block explorer.
     received, no payment payload was created, nothing settled; balances
     re-verified unchanged (0.006968 USD₮ / nonce 4) and no spend-ledger
     entry exists. Retry pending.
+  - Retry 2026-12-01 (owner-authorized; runner hardened with a 75 s
+    per-request timeout and up to 5 attempts, retries allowed only before
+    payment creation begins): **failed pre-payment again, on all 5
+    attempts** — every attempt aborted with `TimeoutError` at the 75 s cap
+    on the initial (unpaid) POST to gateway.usebuy.ai; no 402 was ever
+    received, payment creation never began, nothing was signed or settled.
+    Balances re-verified byte-identical afterwards (0.02282868609103315
+    CELO / 0.006968 USD₮ / 0 USDC, nonce 4); no spend-ledger entry. Full
+    failure record: `output/x402-evidence-1.json`. The gateway's unpaid
+    endpoint is currently unreachable within 75 s from this VM's egress on
+    every attempt (the earlier free probe in the build session did get a
+    402, so the route itself is proven); the blocker remains the network
+    path, not funds, budget, or the Agent Vault key.
 - [ ] Deliverable: `output/brief.md` produced at _(pending)_.
 
 ## Budget audit
