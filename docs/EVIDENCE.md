@@ -24,7 +24,23 @@ claimed before it is verifiable on a block explorer.
   "No route found"; the FPMM factory (8 pools) and the BiPoolManager
   (10 exchanges) contain no pool/exchange involving CELO, so no Mento
   CELO → stablecoin path exists. No swap was sent; balances unchanged.
-  A non-Mento route (e.g. Uniswap v3 on Celo) is the remaining option.
+  Uniswap v3 was tried next (below).
+- [ ] Uniswap v3 swap CELO → USD₮/USDC: **also impossible under the
+  funding caps — verified 2026-12-01**: the contracts were cross-checked
+  against two official Uniswap sources (developers.uniswap.org CELO
+  deployments + the governance deployments list) and confirmed onchain
+  (Factory `0xAfE208a311B21f13EF87E33A90049fC17A7acDEc`, QuoterV2
+  `0x82825d0554fA07f7FC52Ab63c961F330fdEFa8E8`, SwapRouter02
+  `0x5615CDAb10dc425a742d643d949a7F474C01abc4`). Five liquid
+  CELO/stablecoin pools exist, but every QuoterV2 quote prices CELO at
+  ≈ $0.059 (e.g. 0.125 CELO → 0.0073 USD₮, best pool CELO/USD₮ fee 3000,
+  `0x1219b06380157f0eA0468F4f714D66e7F89D6956`) — roughly 10× below the
+  $0.55–0.65 planning assumption. Reaching even $0.03 out would need
+  ≈ 0.51 CELO, more than the wallet holds (0.209207185 CELO) and far
+  beyond the ≤ 0.15 CELO-in / ≥ 0.08 CELO-reserve caps, so no swap was
+  sent; balances unchanged (0.209207185 CELO / 0 USD₮ / 0 USDC, nonce 1).
+  The x402 leg still needs a stablecoin source: more CELO faucet claims
+  to swap, or a direct stablecoin transfer to the agent wallet.
 
 ## Identity
 
