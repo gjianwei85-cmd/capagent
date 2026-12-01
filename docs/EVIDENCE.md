@@ -1,0 +1,34 @@
+# Evidence — CapAgent mainnet run
+
+All activity is on Celo mainnet (chain 42220), from the agent wallet
+`0x2AA2af8ae2411f4BAAAA6A7594cC4a034aD25952`, funded only with hackathon
+faucet funds. This file is filled in as each step completes; nothing here is
+claimed before it is verifiable on a block explorer.
+
+## Funding
+
+- [x] CELO faucet claim (FaucetDrops, code PM2M4C): 0.25 CELO —
+  tx `0xdc58c7b2dfae50b862f174cad7b63376e9b7adc80032983554be44dbd1e80627`
+- [ ] USD₮ faucet: **drained** at claim time (faucet held 0.0052 USD₮ against
+  a 0.10 claim). Substituted by a small Mento swap (below).
+- [ ] Mento swap CELO → USD₮ (funds the x402 purchases): tx _(pending)_
+
+## Identity
+
+- [ ] ERC-8004 registration (`register(agentURI)`, attribution-tagged):
+  tx _(pending)_ — agentId _(pending)_ — 8004scan _(pending)_
+
+## The job run
+
+- [ ] Agent Vault sign-in leg (`npm run vault`): target site _(pending)_,
+  completed at _(pending)_ — the agent handled mock tokens only.
+- [ ] x402 purchases via the buy gateway (`npm run job`), each $0.005,
+  settled through Celo's x402 facilitator:
+  - _(pending — one line per settled call, with settlement tx)_
+- [ ] Deliverable: `output/brief.md` produced at _(pending)_.
+
+## Budget audit
+
+- Per-call cap $0.01 / daily cap $0.10 (see `src/budget.ts`).
+- Total spent in the run: _(pending)_ — every settled payment is recorded in
+  the local spend ledger at settlement time.
