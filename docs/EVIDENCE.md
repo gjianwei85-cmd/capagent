@@ -16,8 +16,15 @@ claimed before it is verifiable on a block explorer.
 
 - [x] CELO faucet claim (FaucetDrops, code PM2M4C): 0.25 CELO —
   tx `0xdc58c7b2dfae50b862f174cad7b63376e9b7adc80032983554be44dbd1e80627`
-- [ ] USD₮ faucet: **drained** at claim time (faucet held 0.0052 USD₮ against
-  a 0.10 claim). Substituted by a small Uniswap v3 swap (below).
+- [x] USD₮ faucet: **refilled and claimed 2026-12-02** — the daily watch
+  found the faucet contract holding 4.4492 USD₮ (was 0.0052 USD₮ on
+  2026-12-01); a 0.10 USD₮ claim landed, tx
+  `0xfa322320b9996c28d950bb6bdefa01317f6dc30982014be03d8fae8cb3b23eb6`
+  (block 84277309; receipt status success — Transfer of exactly 100,000
+  atomic USD₮ from the faucet contract to the agent wallet). Wallet
+  USD₮ after: **0.101968** (was 0.001968). The remaining searches can now
+  run once the owner gives the go-ahead for the paid x402 calls (still
+  paused since 2026-12-01).
 - [ ] Mento swap CELO → USD₮ (funds the x402 purchases): **blocked —
   verified 2026-12-01 that Mento has no CELO route at all**: every quote
   (CELO → USD₮ and CELO → USDC, tranches 0.05–0.125 CELO) failed with
@@ -89,7 +96,10 @@ claimed before it is verifiable on a block explorer.
     budget ledger at settlement. The remaining three planned searches and
     the full `npm run job` run once funding allows — the wallet's
     remaining USD₮ (0.001968) cannot fund another $0.005 call, and the
-    USD₮ faucet was empty at last check (a daily watch re-checks it).
+    USD₮ faucet was refilled and 0.10 USD₮ claimed on 2026-12-02 (see
+    Funding above), so the remaining searches are fundable once the owner
+    gives the go-ahead for the paid x402 calls (still paused since
+    2026-12-01).
   - Intermediate attempt 2026-12-01 (same session, minutes before the
     settled call): the egress window had opened (probes via BOTH node
     fetch and curl drew the gateway's 402 in ~1.2–1.5 s), payment creation
@@ -130,5 +140,10 @@ claimed before it is verifiable on a block explorer.
 - Per-call cap $0.01 / daily cap $0.10 (see `src/budget.ts`).
 - Total spent in the run: **$0.005** (5000 atomic USD₮, one settled call —
   tx `0x5f2256eaa986dbd48aeb2bf019919d7303f88b03d0d320a0631dc3ed08f48aa2`,
-  recorded in the spend ledger at settlement time). Wallet after:
-  0.02282868609103315 CELO / 0.001968 USD₮ / 0 USDC, nonce 4.
+  recorded in the spend ledger at settlement time). Wallet after that
+  call: 0.02282868609103315 CELO / 0.001968 USD₮ / 0 USDC, nonce 4. After
+  the 2026-12-02 USD₮ faucet claim (+0.10 USD₮, tx
+  `0xfa322320b9996c28d950bb6bdefa01317f6dc30982014be03d8fae8cb3b23eb6`):
+  0.02282868609103315 CELO / **0.101968 USD₮** / 0 USDC, nonce 4 — enough
+  for the remaining three $0.005 searches, pending the owner's go-ahead
+  for the paid calls.
