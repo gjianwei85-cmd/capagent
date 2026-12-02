@@ -22,9 +22,10 @@ claimed before it is verifiable on a block explorer.
   `0xfa322320b9996c28d950bb6bdefa01317f6dc30982014be03d8fae8cb3b23eb6`
   (block 84277309; receipt status success — Transfer of exactly 100,000
   atomic USD₮ from the faucet contract to the agent wallet). Wallet
-  USD₮ after: **0.101968** (was 0.001968). The remaining searches can now
-  run once the owner gives the go-ahead for the paid x402 calls (still
-  paused since 2026-12-01).
+  USD₮ after: **0.101968** (was 0.001968). The owner gave the go-ahead
+  later that morning (2026-12-02 ~10:42 CST), lifting the 2026-12-01
+  pause on the paid calls, and the remaining three searches ran the
+  same day — see The job run below.
 - [ ] Mento swap CELO → USD₮ (funds the x402 purchases): **blocked —
   verified 2026-12-01 that Mento has no CELO route at all**: every quote
   (CELO → USD₮ and CELO → USDC, tranches 0.05–0.125 CELO) failed with
@@ -80,7 +81,9 @@ claimed before it is verifiable on a block explorer.
   Figma. (One false start along the way: the vault entry's first stored
   password did not match the account's, so early sign-in attempts failed
   until the entry was corrected in the dashboard.)
-- [ ] x402 purchases via the buy gateway (`npm run job`), each $0.005,
+- [x] x402 purchases via the buy gateway (the four searches defined in
+  `src/job.ts`, run 2026-12-01 + 2026-12-02 through the project's own
+  client construction, budget hooks and spend ledger), each $0.005,
   settled through Celo's x402 facilitator:
   - **Settled call 2026-12-01 (Option A evidence run): X post search
     "agent bounty hackathon no KYC developer" — $0.005 USD₮, settlement tx
@@ -93,13 +96,44 @@ claimed before it is verifiable on a block explorer.
     real X timeline (provider tikhub) of hackathon/bounty posts. Balances
     after: **0.02282868609103315 CELO / 0.001968 USD₮ / 0 USDC**. Full
     record: `output/x402-evidence-1.json`; the spend was written to the
-    budget ledger at settlement. The remaining three planned searches and
-    the full `npm run job` run once funding allows — the wallet's
-    remaining USD₮ (0.001968) cannot fund another $0.005 call, and the
-    USD₮ faucet was refilled and 0.10 USD₮ claimed on 2026-12-02 (see
-    Funding above), so the remaining searches are fundable once the owner
-    gives the go-ahead for the paid x402 calls (still paused since
-    2026-12-01).
+    budget ledger at settlement. At the time, the wallet's remaining
+    USD₮ (0.001968) could not fund another $0.005 call; the remaining
+    three searches ran on 2026-12-02 (next bullets) after the USD₮
+    faucet refill claim (see Funding above) and the owner's go-ahead.
+  - **Settled calls 2026-12-02 (full-job completion run, owner-approved
+    ~10:42 CST; funded by the faucet claim): all three remaining
+    searches settled at $0.005 USD₮ each**, every receipt verified
+    onchain (status success; Transfer of exactly 5000 atomic USD₮ from
+    the agent wallet to the gateway payTo
+    `0x20faAca5F980E29639A0FCC6dcA6988E18ed333B` via EIP-3009, submitted
+    by the facilitator, so the wallet paid no gas and its nonce stayed
+    4); every spend was written to the budget ledger at settlement:
+    - Reddit post search "AI agent bounty hackathon" — HTTP 200,
+      settlement tx
+      `0x618a227b3f84e59abd822a8088c8e305b0283815107f0e68b1712ec2cf419521`
+      (block 84278694); the gateway returned a real Reddit listing
+      (provider tikhub, 7 posts). Record: `output/x402-evidence-2.json`.
+    - Reddit post search "Celo AI agent" — HTTP 200, settlement tx
+      `0x732ff9e41e3f017aea363c5264325493f1cbe7366fe7b1e6af580cd85e9dae9a`
+      (block 84279485); real Reddit listing (provider tikhub, 7 posts).
+      Record: `output/x402-evidence-4.json`.
+    - X post search "Celo AI agents x402" — HTTP 200, settlement tx
+      `0xd144fd4f4c4d3a4609ab53405d4318109382d50ad56db8fc893bea54874a8c71`
+      (block 84279985); real X timeline (provider tikhub, 19 posts,
+      leading with Celo joining the x402 Foundation). Record:
+      `output/x402-evidence-3.json`. This search needed four
+      invocations: the first three (02:45, 02:51, 02:56 UTC) each
+      reached payment creation but the gateway answered **HTTP 503
+      `{"error":"provider_error","providerStatus":502,"paymentSettled":false,"retryable":true}`**
+      — its upstream X-data provider was degraded (both Reddit searches
+      settled first-try in the same window). After each 503 the wallet's
+      USD₮ balance was re-verified onchain as unchanged and the retry
+      waited out the signed authorization's 300 s validity window, so
+      no double payment was possible; the fourth invocation (03:05 UTC)
+      settled. Exactly one 5000-atomic Transfer for this search exists
+      onchain.
+    Balances after the full run: **0.02282868609103315 CELO / 0.086968
+    USD₮ / 0 USDC**, nonce 4 (USD₮ 0.101968 − 3 × 0.005).
   - Intermediate attempt 2026-12-01 (same session, minutes before the
     settled call): the egress window had opened (probes via BOTH node
     fetch and curl drew the gateway's 402 in ~1.2–1.5 s), payment creation
@@ -131,19 +165,27 @@ claimed before it is verifiable on a block explorer.
     every attempt in that window (the earlier free probe in the build session did get a
     402, so the route itself is proven); the blocker was the network
     path, not funds, budget, or the Agent Vault key.
-- [x] Deliverable: `output/brief.md` produced 2026-12-01 from the settled
-  evidence-run call's returned X-search data (evidence-run scope: one of
-  the job's four planned searches; the brief states this scope itself).
+- [x] Deliverable: `output/brief.md` — first produced 2026-12-01 from
+  the settled evidence-run call's returned X-search data (evidence-run
+  scope: one of the job's four planned searches), then **regenerated
+  2026-12-02 from all four settled searches** (per-call records in
+  `output/x402-evidence-1.json` … `output/x402-evidence-4.json`); the
+  brief states this run composition itself.
 
 ## Budget audit
 
 - Per-call cap $0.01 / daily cap $0.10 (see `src/budget.ts`).
-- Total spent in the run: **$0.005** (5000 atomic USD₮, one settled call —
-  tx `0x5f2256eaa986dbd48aeb2bf019919d7303f88b03d0d320a0631dc3ed08f48aa2`,
-  recorded in the spend ledger at settlement time). Wallet after that
-  call: 0.02282868609103315 CELO / 0.001968 USD₮ / 0 USDC, nonce 4. After
-  the 2026-12-02 USD₮ faucet claim (+0.10 USD₮, tx
-  `0xfa322320b9996c28d950bb6bdefa01317f6dc30982014be03d8fae8cb3b23eb6`):
-  0.02282868609103315 CELO / **0.101968 USD₮** / 0 USDC, nonce 4 — enough
-  for the remaining three $0.005 searches, pending the owner's go-ahead
-  for the paid calls.
+- Total spent across the whole run: **$0.020** (4 settled calls × 5000
+  atomic USD₮, all recorded in the spend ledger at settlement: 2026-12-01
+  tx `0x5f2256eaa986dbd48aeb2bf019919d7303f88b03d0d320a0631dc3ed08f48aa2`;
+  2026-12-02 txs `0x618a227b3f84e59abd822a8088c8e305b0283815107f0e68b1712ec2cf419521`,
+  `0x732ff9e41e3f017aea363c5264325493f1cbe7366fe7b1e6af580cd85e9dae9a`,
+  `0xd144fd4f4c4d3a4609ab53405d4318109382d50ad56db8fc893bea54874a8c71`).
+  The 2026-12-02 daily total ($0.015) stayed well inside the $0.10/day
+  cap, and every call inside the $0.01 per-call cap. Wallet after the
+  2026-12-02 USD₮ faucet claim (+0.10 USD₮, tx
+  `0xfa322320b9996c28d950bb6bdefa01317f6dc30982014be03d8fae8cb3b23eb6`)
+  was 0.02282868609103315 CELO / 0.101968 USD₮ / 0 USDC, nonce 4; after
+  the three completion-run settlements: **0.02282868609103315 CELO /
+  0.086968 USD₮ / 0 USDC, nonce 4** (all settlements are
+  facilitator-submitted EIP-3009 transfers, so the wallet paid no gas).
