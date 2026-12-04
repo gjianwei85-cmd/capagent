@@ -42,10 +42,17 @@ CapAgent (Node.js, this repo)
 - **Identity:** the agent is registered on **ERC-8004** (Celo Identity Registry `0x8004A169FB4a3325136EB29fA0ceB6D2e539a432`); its registration file is `agent-registration.json` in this repo.
 - **Attribution:** the hackathon ERC-8021 attribution code is wired in `src/config.ts` and applied to every direct transaction via `@celo/attribution-tags` **before** the first transaction is sent (x402 settlements cannot carry the tag; the PayTo wallet registration covers those).
 
+## Demo
+
+- 🎥 **Video walkthrough:** [demo/capagent-demo.mp4](demo/capagent-demo.mp4) — the full job end to end: Agent Vault sign-in, four paid x402 searches ($0.020 total), and the brief it produced. Stills: [the finished brief](demo/screenshot-brief.png) and [the onchain evidence](demo/screenshot-evidence.png).
+- 🧪 **Try it yourself (read-only, no keys):** `npm install && npm run status` prints the agent wallet's balances and ERC-8004 identity count from Celo mainnet. The full job (`npm run vault`, then `npm run job`) needs the owner's Agent Vault setup and a funded wallet key in `.env` — see [Run it](#run-it). There is no hosted interactive demo: the agent pays with a real wallet, so a live try-it link would spend the owner's money.
+
 ## Run it
 
 ```bash
 npm install
+npm test             # budget-policy + payment-flow tests (offline, no keys)
+npm run build        # typecheck — must pass from a clean clone
 cp .env.example .env   # AGENT_PRIVATE_KEY, SELF_AGENT_PAY_API_KEY — local only
 npm run status         # wallet balances + ERC-8004 identity count (read-only)
 npm run register       # one-time ERC-8004 registration (owner-run, tagged)

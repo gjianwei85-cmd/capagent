@@ -16,10 +16,9 @@ import { createPublicClient, http } from "viem";
 import { celo } from "viem/chains";
 import { privateKeyToAccount } from "viem/accounts";
 import { writeFileSync } from "node:fs";
-import { wrapFetchWithPayment, x402Client, type PaymentRequirements } from "@x402/fetch";
+import { wrapFetchWithPayment, x402Client } from "@x402/fetch";
 import { ExactEvmScheme, toClientEvmSigner } from "@x402/evm";
 import {
-  ACCEPTED_ASSETS,
   NETWORK_V1,
   NETWORK_V2,
   PER_CALL_CAP,
@@ -27,7 +26,13 @@ import {
   USDC_CELO,
   USDT_CELO,
 } from "./config.js";
-import { assertWithinBudget, recordSpend, remainingToday } from "./budget.js";
+import {
+  assertWithinBudget,
+  isPayableRequirement,
+  recordSpend,
+  remainingToday,
+  requirementAmount,
+} from "./budget.js";
 
 const OUT = new URL("../output/brief.md", import.meta.url).pathname;
 const GATEWAY = "https://gateway.usebuy.ai/v1";
@@ -38,13 +43,6 @@ const QUERIES = [
   { label: "X — Celo agents", path: "/social/x/posts/search", body: { query: "Celo AI agents x402" } },
   { label: "Reddit — Celo agents", path: "/social/reddit/posts/search", body: { query: "Celo AI agent" } },
 ];
-
-// v1 requirements carry `maxAmountRequired`; v2 carries `amount`.
-function amountOf(r: PaymentRequirements): bigint {
-  const raw = (r as { amount?: string; maxAmountRequired?: string }).amount ??
-    (r as { maxAmountRequired?: string }).maxAmountRequired;
-  return BigInt(raw ?? "0");
-}
 
 function buildPayingFetch(account: ReturnType<typeof privateKeyToAccount>) {
   const transport = http(RPC_URL, { retryCount: 5, retryDelay: 3000 });
@@ -70,21 +68,16 @@ function buildPayingFetch(account: ReturnType<typeof privateKeyToAccount>) {
 
   // Layer 2 — requirement policy: only Celo requirements, only the accepted
   // stablecoins, only amounts inside the per-call cap are ever selected.
-  client.registerPolicy((_version, reqs) =>
-    reqs.filter((r) => {
-      const network = r.network as string; // v1 uses "celo", v2 uses CAIP-2
-      const networkOk = network === NETWORK_V2 || network === NETWORK_V1;
-      const assetOk = ACCEPTED_ASSETS.some((a) => a.toLowerCase() === r.asset.toLowerCase());
-      return networkOk && assetOk && amountOf(r) <= PER_CALL_CAP;
-    }),
-  );
+  // The predicate lives in src/budget.ts so the tests cover the exact code
+  // the live client runs (see test/budget.test.ts).
+  client.registerPolicy((_version, reqs) => reqs.filter(isPayableRequirement));
 
   // Layer 3 — our budget ledger: abort payment creation if signing would
   // breach the remaining daily budget; record every settled payment.
   let currentLabel = "";
   client.onBeforePaymentCreation(async (ctx) => {
     try {
-      assertWithinBudget(ctx.selectedRequirements.asset, amountOf(ctx.selectedRequirements));
+      assertWithinBudget(ctx.selectedRequirements.asset, requirementAmount(ctx.selectedRequirements));
     } catch (e) {
       return { abort: true, reason: e instanceof Error ? e.message : String(e) };
     }
@@ -95,7 +88,7 @@ function buildPayingFetch(account: ReturnType<typeof privateKeyToAccount>) {
         ts: new Date().toISOString(),
         label: currentLabel,
         asset: ctx.requirements.asset,
-        amount: (ctx.settleResponse.amount ?? amountOf(ctx.requirements)).toString(),
+        amount: (ctx.settleResponse.amount ?? requirementAmount(ctx.requirements)).toString(),
         tx: ctx.settleResponse.transaction || undefined,
       });
     }

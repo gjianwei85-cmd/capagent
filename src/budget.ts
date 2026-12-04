@@ -18,7 +18,14 @@
 // accepted assets are 6-decimal dollar stablecoins, so one shared atomic
 // total is a faithful USD total.
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { ACCEPTED_ASSETS, DAILY_SPEND_CAP, PER_CALL_CAP } from "./config.js";
+import type { PaymentRequirements } from "@x402/fetch";
+import {
+  ACCEPTED_ASSETS,
+  DAILY_SPEND_CAP,
+  NETWORK_V1,
+  NETWORK_V2,
+  PER_CALL_CAP,
+} from "./config.js";
 
 const LEDGER_FILE = new URL("../.spend-ledger.json", import.meta.url).pathname;
 
@@ -78,6 +85,28 @@ export function assertWithinBudget(asset: string, amount: bigint): void {
       `budget: payment ${amount} exceeds remaining daily budget ${remainingToday()} (cap ${DAILY_SPEND_CAP}/day)`,
     );
   }
+}
+
+/** Amount in atomic units of a payment requirement (v2 carries `amount`, v1 carries `maxAmountRequired`). */
+export function requirementAmount(r: PaymentRequirements): bigint {
+  const raw =
+    (r as { amount?: string; maxAmountRequired?: string }).amount ??
+    (r as { maxAmountRequired?: string }).maxAmountRequired;
+  return BigInt(raw ?? "0");
+}
+
+/**
+ * Requirement-selection policy — Layer 2 of the payment path in src/job.ts:
+ * only Celo requirements, only the accepted stablecoins, only amounts inside
+ * the per-call cap are ever selected for payment. Kept here (not in job.ts)
+ * so the automated tests can exercise the exact predicate the live client
+ * uses, without importing job.ts (which runs the job on import).
+ */
+export function isPayableRequirement(r: PaymentRequirements): boolean {
+  const network = r.network as string; // v1 uses "celo", v2 uses CAIP-2
+  const networkOk = network === NETWORK_V2 || network === NETWORK_V1;
+  const assetOk = ACCEPTED_ASSETS.some((a) => a.toLowerCase() === r.asset.toLowerCase());
+  return networkOk && assetOk && requirementAmount(r) <= PER_CALL_CAP;
 }
 
 /** Append a settled payment to the persistent ledger. */
